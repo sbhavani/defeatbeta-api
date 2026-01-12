@@ -52,6 +52,34 @@ class Transcripts:
         df_paragraphs = _unnest(record)
         return df_paragraphs
 
+    def get_transcript_text(self, fiscal_year: int, fiscal_quarter: int) -> str:
+        """
+        Convenience method to get transcript as a single formatted string.
+
+        Args:
+            fiscal_year: Fiscal year (e.g., 2025)
+            fiscal_quarter: Fiscal quarter (1-4)
+
+        Returns:
+            Formatted string with speaker labels and content
+
+        Example:
+            >>> transcripts = Ticker("VLN").earning_call_transcripts()
+            >>> text = transcripts.get_transcript_text(2025, 3)
+            >>> print(text[:500])  # Print first 500 characters
+        """
+        df = self.get_transcript(fiscal_year, fiscal_quarter)
+        if df.empty:
+            raise ValueError(f"No transcript found for FY{fiscal_year} Q{fiscal_quarter}")
+
+        paragraphs = []
+        for _, row in df.iterrows():
+            speaker = row.get('speaker', 'Unknown')
+            content = row.get('content', '')
+            paragraphs.append(f"{speaker}: {content}")
+
+        return "\n\n".join(paragraphs)
+
     def analyze_financial_metrics_forecast_for_future_with_ai(self, fiscal_year: int, fiscal_quarter: int, llm: OpenAI, config: Optional[OpenAIConfiguration] = None) -> pd.DataFrame:
         conf = config if config is not None else OpenAIConfiguration()
         template = load_transcripts_analyze_forecast_prompt()
